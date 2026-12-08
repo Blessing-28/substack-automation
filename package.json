@@ -1,0 +1,28 @@
+{
+  "name": "substack-automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "substack:fill-draft": "node scripts/fillSubstackDraft.mjs",
+    "substack:process-queue": "node scripts/fillSubstackDraft.mjs --queue",
+    "intake:server": "node scripts/intakeServer.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^2.26.0",
+    "@notionhq/client": "^5.27.0",
+    "@trigger.dev/sdk": "4.6.4"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.6.4",
+    "@types/node": "^26.6.3",
+    "playwright": "^1.64.0",
+    "trigger.dev": "^4.6.4",
+    "typescript": "^5.9.3"
+  }
+}
