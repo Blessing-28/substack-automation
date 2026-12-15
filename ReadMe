@@ -1,90 +1,157 @@
 # Substack Automation
 
-An AI-powered content workflow that turns ideas into structured Substack drafts, reducing the manual work involved in capturing ideas, developing them, and preparing them for publication.
+An AI-powered content automation workflow that transforms ideas and voice notes into structured article drafts, using Notion, Gemini, Telegram and Trigger.dev.
 
 ## Overview
 
-Substack Automation connects Notion, Gemini AI, and Trigger.dev to streamline the content creation process.
+Substack Automation is a personal content workflow designed to reduce the manual work involved in developing and preparing articles for publication.
 
-The goal is simple: capture an idea, let AI help develop it into a draft, and keep the resulting content organised and ready for review.
+The project connects different tools to create a pipeline where content ideas can be captured, processed by AI, organised in Notion and prepared for Substack.
 
-Telegram voice integration is also being developed to make it possible to submit ideas through voice messages instead of typing them.
+The goal is to move from a raw idea to a review-ready article draft while keeping editorial control with the writer.
 
 ## How It Works
 
-1. **Capture ideas:** Ideas are stored in Notion.
-2. **Identify ready content:** The scheduled workflow checks Notion for ideas marked as `Ready`.
-3. **Generate drafts:** Gemini processes the selected idea and generates a structured draft.
-4. **Organise content:** Generated drafts are prepared and stored for review.
-5. **Prepare for publication:** The longer-term workflow includes transferring drafts into Substack without automatically publishing them.
+The workflow is designed around these stages:
 
-## Features
+1. **Content Capture:** Ideas and written notes are collected in Notion. Telegram voice notes are being integrated as an additional input source.
+2. **Content Retrieval:** The automation checks Notion for content marked as `Ready`.
+3. **AI Processing:** Google Gemini transforms the source material into an article draft using a predefined writing-style profile and editorial instructions.
+4. **Draft Storage:** The generated article is saved as a separate page in Notion.
+5. **Duplicate Protection:** Before generating an article, the workflow checks whether a corresponding draft already exists.
+6. **Substack Preparation:** Existing Notion drafts can be retrieved and formatted for transfer into the Substack editor.
+7. **Human Review:** Articles remain unpublished until reviewed and approved by the writer.
 
-- **Notion integration:** Uses Notion as the content and idea management workspace.
-- **AI draft generation:** Uses Gemini to transform ideas into written drafts.
-- **Scheduled automation:** Trigger.dev checks for eligible Notion ideas every four hours.
-- **Duplicate protection:** Checks existing content to avoid repeatedly processing the same idea.
-- **Daily draft limit:** Limits scheduled generation to two new drafts per Lagos calendar day.
-- **Telegram voice integration:** In development; intended to receive voice notes and convert them into written ideas.
+## Automation Architecture
 
-## Tech Stack
+```text
+       CONTENT INPUT
+             |
+     +-------+-------+
+     |               |
+  Notion          Telegram
+  Text            Voice Notes
+     |               |
+     |          (Integration)
+     |               |
+     +-------+-------+
+             |
+       Notion Database
+             |
+       Status: Ready
+             |
+       Trigger.dev
+             |
+       Notion Reader
+             |
+       Duplicate Check
+             |
+       Google Gemini
+             |
+       Article Draft
+             |
+       Save to Notion
+             |
+       Substack Preparation
+             |
+       Human Review
+             |
+       Substack
+```
+
+## Key Features
+
+- AI-assisted article generation using Google Gemini.
+- Notion integration for content storage and retrieval.
+- Custom writing-style profile and editorial instructions.
+- Duplicate detection to prevent unnecessary AI calls and repeated drafts.
+- Scheduled Notion checks using Trigger.dev.
+- Individual processing of eligible Notion source pages.
+- Daily draft-generation limit.
+- Notion-to-Markdown formatting for article preparation.
+- Telegram voice-note integration in development.
+- Human approval before publication.
+
+## Scheduled Automation
+
+The project includes a scheduled Trigger.dev task designed to check the Notion database every four hours.
+
+The scheduled workflow:
+
+- Searches for pages with the `Ready` status.
+- Processes eligible pages individually.
+- Checks for existing drafts before generating new ones.
+- Uses the existing Gemini drafting workflow.
+- Limits new draft creation to two per Lagos calendar day.
+
+The schedule uses the `Africa/Lagos` timezone.
+
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | TypeScript | Application logic |
 | Node.js | Runtime environment |
-| Trigger.dev | Scheduled task orchestration |
-| Notion API | Idea and content management |
-| Google Gemini API | AI-powered draft generation |
-| Telegram Bot API | Voice-note input integration |
-| Playwright | Browser automation for the Substack workflow |
+| Trigger.dev | Background task execution and scheduling |
+| Notion API | Content retrieval and storage |
+| Google Gemini | AI-assisted article drafting |
+| Telegram Bot API | Voice-note input |
+| Playwright | Browser automation for Substack draft preparation |
+| Git & GitHub | Version control |
 
 ## Project Structure
 
 ```text
 substack-automation/
 │
-├── scripts/
-│
 ├── src/
 │   └── trigger/
 │       ├── ai.ts
+│       ├── example.ts
 │       ├── generateDraft.ts
 │       ├── notion.ts
 │       ├── prepareSubstackDraft.ts
 │       ├── prompts.ts
 │       └── scheduledDraftCheck.ts
 │
-├── .gitignore
+├── scripts/
+│   └── Local browser automation scripts
+│
+├── trigger.config.ts
 ├── package.json
 ├── package-lock.json
-├── trigger.config.ts
-└── tsconfig.json
+├── tsconfig.json
+├── .gitignore
+└── README.md
 ```
 
-## Automation Schedule
+## Design Principles
 
-The scheduled Notion check runs every four hours using the `Africa/Lagos` timezone.
+**Writer remains in control:** AI generates drafts, but publication decisions remain manual.
 
-Only ideas marked `Ready` are considered for draft generation, subject to the daily generation limit and duplicate checks.
+**No unnecessary duplication:** Existing drafts are checked before another generation request is made.
+
+**Modular automation:** Each stage has a distinct responsibility, making the workflow easier to maintain and extend.
+
+**Preserve writing identity:** Editorial instructions and the writing-style profile guide the AI without removing the writer's original voice.
+
+**Cloud-based scheduling:** Background checks are designed to run through Trigger.dev rather than depending on a continuously running local computer.
 
 ## Project Status
 
-**Currently in development.**
+This project is being developed incrementally.
 
-- [x] Notion integration
-- [x] Gemini-powered draft generation workflow
-- [x] Trigger.dev scheduled task configuration
-- [x] Four-hour scheduling configuration
-- [x] Telegram bot creation and initial voice-message reception test
-- [ ] Telegram audio retrieval and transcription
-- [ ] Connect Telegram transcripts to the existing idea workflow
-- [ ] Complete and verify the Substack draft automation
+- Notion content retrieval: Implemented.
+- Gemini article generation: Implemented.
+- Notion draft creation: Implemented.
+- Duplicate protection: Implemented.
+- Substack draft preparation: Implemented.
+- Four-hour scheduled checking: Implemented in the local code; cloud deployment and activation remain to be verified.
+- Telegram voice-note integration: In development.
+- Local Substack browser automation: Implementation and verification pending.
 
 ## Project Goal
 
-Build a practical content automation system that makes capturing ideas and turning them into publishable drafts easier, while keeping the creator in control of the final writing and publishing decisions.
+Build a personal AI-assisted publishing system that takes content from initial thought to a structured, review-ready article with minimal repetitive work.
 
----
-
-*Built as a personal automation project exploring AI workflows, API integrations, and process automation.*
+The long-term objective is not simply to generate articles with AI, but to build a reliable content workflow that preserves the writer's voice while automating the operational work around publishing.
