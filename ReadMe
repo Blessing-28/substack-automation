@@ -1,157 +1,122 @@
-# Substack Automation
+# From Voice to Draft
 
-An AI-powered content automation workflow that transforms ideas and voice notes into structured article drafts, using Notion, Gemini, Telegram and Trigger.dev.
+A personal content automation system that takes a raw idea and turns it into a Substack draft, without losing my voice along the way.
 
-## Overview
+## Why I built this
 
-Substack Automation is a personal content workflow designed to reduce the manual work involved in developing and preparing articles for publication.
+I work full time, so writing happens in the gaps. Ideas show up on the bus, at my desk, or while I am doing something else entirely. By the time I sit down to write, the idea is half gone, and moving it between apps takes more energy than the writing itself.
 
-The project connects different tools to create a pipeline where content ideas can be captured, processed by AI, organised in Notion and prepared for Substack.
+So I built a pipeline that catches the idea, tidies it up, and leaves a draft waiting for me. The rule I gave myself: the AI edits, I write. It should never invent my experiences or flatten how I sound.
 
-The goal is to move from a raw idea to a review-ready article draft while keeping editorial control with the writer.
+## The big picture
 
-## How It Works
+Voice note or text  >  Transcription  >  Notion  >  AI draft  >  Substack editor
 
-The workflow is designed around these stages:
+The system is built in two halves.
 
-1. **Content Capture:** Ideas and written notes are collected in Notion. Telegram voice notes are being integrated as an additional input source.
-2. **Content Retrieval:** The automation checks Notion for content marked as `Ready`.
-3. **AI Processing:** Google Gemini transforms the source material into an article draft using a predefined writing-style profile and editorial instructions.
-4. **Draft Storage:** The generated article is saved as a separate page in Notion.
-5. **Duplicate Protection:** Before generating an article, the workflow checks whether a corresponding draft already exists.
-6. **Substack Preparation:** Existing Notion drafts can be retrieved and formatted for transfer into the Substack editor.
-7. **Human Review:** Articles remain unpublished until reviewed and approved by the writer.
+First half (working): Notion to AI draft to Substack editor.
+Second half (in progress): voice notes into Notion.
 
-## Automation Architecture
+## How it works
 
-```text
-       CONTENT INPUT
-             |
-     +-------+-------+
-     |               |
-  Notion          Telegram
-  Text            Voice Notes
-     |               |
-     |          (Integration)
-     |               |
-     +-------+-------+
-             |
-       Notion Database
-             |
-       Status: Ready
-             |
-       Trigger.dev
-             |
-       Notion Reader
-             |
-       Duplicate Check
-             |
-       Google Gemini
-             |
-       Article Draft
-             |
-       Save to Notion
-             |
-       Substack Preparation
-             |
-       Human Review
-             |
-       Substack
-```
+1. Capture. An idea lands in a Notion database as a page with Status set to Ready.
+2. Draft. Every 4 hours (Lagos time), a scheduled task finds Ready pages and asks Gemini to turn the raw notes into a structured draft. The draft is saved back to Notion as a separate page titled "Draft: <original title>".
+3. Guardrails. The AI is told not to invent facts, experiences or quotes. Anything missing is marked [CHECK] so I can fill it in myself. A writing style profile keeps the tone close to mine.
+4. Transfer. A Playwright script opens Substack in a visible browser, fills in the title and body, and stops. It never clicks Publish. I read it, edit it, and publish by hand.
 
-## Key Features
+Safety limits built in:
 
-- AI-assisted article generation using Google Gemini.
-- Notion integration for content storage and retrieval.
-- Custom writing-style profile and editorial instructions.
-- Duplicate detection to prevent unnecessary AI calls and repeated drafts.
-- Scheduled Notion checks using Trigger.dev.
-- Individual processing of eligible Notion source pages.
-- Daily draft-generation limit.
-- Notion-to-Markdown formatting for article preparation.
-- Telegram voice-note integration in development.
-- Human approval before publication.
+* A maximum of 2 new drafts per day.
+* Duplicate checks so the same note never gets drafted twice.
+* Automatic fallback to a lighter Gemini model if the main one is busy.
 
-## Scheduled Automation
+## Voice intake (in progress)
 
-The project includes a scheduled Trigger.dev task designed to check the Notion database every four hours.
+A small HTTP server receives voice recordings or typed notes, for example from an iPhone Shortcut. Gemini transcribes the audio word for word, and the result is saved to Notion.
 
-The scheduled workflow:
+What is done: the intake server, audio transcription, and saving to Notion.
+What is still being worked on: the phone side of capture, hosting the server so it runs without my laptop, and a review step so I can check a transcript before it becomes a draft.
 
-- Searches for pages with the `Ready` status.
-- Processes eligible pages individually.
-- Checks for existing drafts before generating new ones.
-- Uses the existing Gemini drafting workflow.
-- Limits new draft creation to two per Lagos calendar day.
+## Tech stack
 
-The schedule uses the `Africa/Lagos` timezone.
+* TypeScript and Node.js
+* Trigger.dev for scheduled and background tasks
+* Notion API for storing ideas and drafts
+* Google Gemini for transcription and drafting
+* Playwright for filling the Substack editor
 
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| TypeScript | Application logic |
-| Node.js | Runtime environment |
-| Trigger.dev | Background task execution and scheduling |
-| Notion API | Content retrieval and storage |
-| Google Gemini | AI-assisted article drafting |
-| Telegram Bot API | Voice-note input |
-| Playwright | Browser automation for Substack draft preparation |
-| Git & GitHub | Version control |
-
-## Project Structure
+## Project structure
 
 ```text
 substack-automation/
-│
-├── src/
-│   └── trigger/
-│       ├── ai.ts
-│       ├── example.ts
-│       ├── generateDraft.ts
-│       ├── notion.ts
-│       ├── prepareSubstackDraft.ts
-│       ├── prompts.ts
-│       └── scheduledDraftCheck.ts
-│
-├── scripts/
-│   └── Local browser automation scripts
-│
-├── trigger.config.ts
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── .gitignore
-└── README.md
+  scripts/
+    fillSubstackDraft.mjs    Playwright script that fills the Substack editor
+    intakeServer.mjs         HTTP server that receives voice notes and text
+  src/trigger/
+    ai.ts                    Calls Gemini, with model fallback
+    prompts.ts               Editorial rules and writing style profile
+    generateDraft.ts         Notion page in, AI draft out
+    notion.ts                Notion helpers (read, query, save, duplicate checks)
+    prepareSubstackDraft.ts  Converts a Notion draft into clean Markdown
+    scheduledDraftCheck.ts   Runs every 4 hours, enforces the daily limit
+    voiceIntake.ts           Transcribes audio and creates the Notion entry
+  trigger.config.ts
+  package.json
+  tsconfig.json
 ```
 
-## Design Principles
+## Getting started
 
-**Writer remains in control:** AI generates drafts, but publication decisions remain manual.
+You will need Node.js, a Notion integration with access to your database, a Gemini API key, and a Trigger.dev project.
 
-**No unnecessary duplication:** Existing drafts are checked before another generation request is made.
+1. Install dependencies.
 
-**Modular automation:** Each stage has a distinct responsibility, making the workflow easier to maintain and extend.
+```bash
+npm install
+```
 
-**Preserve writing identity:** Editorial instructions and the writing-style profile guide the AI without removing the writer's original voice.
+2. Create a `.env` file in the project root. This file is ignored by git, so your keys stay private.
 
-**Cloud-based scheduling:** Background checks are designed to run through Trigger.dev rather than depending on a continuously running local computer.
+```text
+NOTION_TOKEN=your_notion_integration_token
+GEMINI_API_KEY=your_gemini_key
+GEMINI_MODEL=optional_model_name
+NOTION_DATABASE_ID=optional_database_id
+VOICE_INTAKE_TOKEN=a_long_random_secret
+```
 
-## Project Status
+3. Set up your Notion database with these properties: Title, Status, Source, Content Type, and Published URL.
 
-This project is being developed incrementally.
+4. Run the pieces you need.
 
-- Notion content retrieval: Implemented.
-- Gemini article generation: Implemented.
-- Notion draft creation: Implemented.
-- Duplicate protection: Implemented.
-- Substack draft preparation: Implemented.
-- Four-hour scheduled checking: Implemented in the local code; cloud deployment and activation remain to be verified.
-- Telegram voice-note integration: In development.
-- Local Substack browser automation: Implementation and verification pending.
+```bash
+npx trigger.dev@latest dev        # run the Trigger.dev tasks locally
+npm run intake:server             # start the voice intake server
+npm run substack:fill-draft -- <draftPageId>   # fill one draft into Substack
+npm run substack:process-queue    # fill all pending drafts
+```
 
-## Project Goal
+The first time you run the Substack script, log in to Substack in the browser window that opens. The session is saved locally, so you only do this once. Before using it, change the Substack publication URL inside `scripts/fillSubstackDraft.mjs` to your own.
 
-Build a personal AI-assisted publishing system that takes content from initial thought to a structured, review-ready article with minimal repetitive work.
+## Roadmap
 
-The long-term objective is not simply to generate articles with AI, but to build a reliable content workflow that preserves the writer's voice while automating the operational work around publishing.
+* [x] Set up the project and Trigger.dev
+* [x] Connect Notion to the content workflow
+* [x] AI drafting with voice preserving prompts
+* [x] Scheduled drafting with duplicate protection and a daily limit
+* [x] Fill Substack drafts with Playwright, never publishing
+* [x] Voice intake server with audio transcription
+* [ ] Reliable capture from my phone, with the server hosted online
+* [ ] Review step between transcript and draft
+* [ ] Better handling of different note types, such as reflections versus explainers
+* [ ] Tests and stronger error handling
+
+## What I learned
+
+This project taught me how APIs, AI models, scheduled jobs and browser automation fit together into one workflow, and how much of automation is not the happy path. It is the error handling, the duplicate checks and the safety limits that make it something I can trust.
+
+The goal is not to automate writing away. It is to make it easier to keep writing.
+
+---
+
+Status: in development.
