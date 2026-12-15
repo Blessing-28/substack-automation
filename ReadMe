@@ -2,13 +2,13 @@
 
 A personal content automation system that takes a raw idea and turns it into a Substack draft, without losing my voice along the way.
 
-## Why I built this
+## Why I Built This
 
 I work full time, so writing happens in the gaps. Ideas show up on the bus, at my desk, or while I am doing something else entirely. By the time I sit down to write, the idea is half gone, and moving it between apps takes more energy than the writing itself.
 
 So I built a pipeline that catches the idea, tidies it up, and leaves a draft waiting for me. The rule I gave myself: the AI edits, I write. It should never invent my experiences or flatten how I sound.
 
-## The big picture
+## The Big Picture
 
 Voice note or text  >  Transcription  >  Notion  >  AI draft  >  Substack editor
 
@@ -17,27 +17,28 @@ The system is built in two halves.
 First half (working): Notion to AI draft to Substack editor.
 Second half (in progress): voice notes into Notion.
 
-## How it works
+## How It Works
 
 1. Capture. An idea lands in a Notion database as a page with Status set to Ready.
-2. Draft. Every 4 hours (Lagos time), a scheduled task finds Ready pages and asks Gemini to turn the raw notes into a structured draft. The draft is saved back to Notion as a separate page titled "Draft: <original title>".
+2. Draft. Every 4 hours (Lagos time), a scheduled task finds Ready pages and asks Gemini to turn the raw notes into a structured draft. The draft is saved back to Notion as a separate page, with "Draft" added to the front of the original title.
 3. Guardrails. The AI is told not to invent facts, experiences or quotes. Anything missing is marked [CHECK] so I can fill it in myself. A writing style profile keeps the tone close to mine.
 4. Transfer. A Playwright script opens Substack in a visible browser, fills in the title and body, and stops. It never clicks Publish. I read it, edit it, and publish by hand.
 
-Safety limits built in:
+### Safety Limits
 
 * A maximum of 2 new drafts per day.
 * Duplicate checks so the same note never gets drafted twice.
 * Automatic fallback to a lighter Gemini model if the main one is busy.
 
-## Voice intake (in progress)
+## Voice Intake (In Progress)
 
 A small HTTP server receives voice recordings or typed notes, for example from an iPhone Shortcut. Gemini transcribes the audio word for word, and the result is saved to Notion.
 
 What is done: the intake server, audio transcription, and saving to Notion.
+
 What is still being worked on: the phone side of capture, hosting the server so it runs without my laptop, and a review step so I can check a transcript before it becomes a draft.
 
-## Tech stack
+## Tech Stack
 
 * TypeScript and Node.js
 * Trigger.dev for scheduled and background tasks
@@ -45,7 +46,7 @@ What is still being worked on: the phone side of capture, hosting the server so 
 * Google Gemini for transcription and drafting
 * Playwright for filling the Substack editor
 
-## Project structure
+## Project Structure
 
 ```text
 substack-automation/
@@ -65,17 +66,19 @@ substack-automation/
   tsconfig.json
 ```
 
-## Getting started
+## Getting Started
 
 You will need Node.js, a Notion integration with access to your database, a Gemini API key, and a Trigger.dev project.
 
-1. Install dependencies.
+### 1. Install Dependencies
 
 ```bash
 npm install
 ```
 
-2. Create a `.env` file in the project root. This file is ignored by git, so your keys stay private.
+### 2. Add Your Environment Variables
+
+Create a `.env` file in the project root. This file is ignored by git, so your keys stay private.
 
 ```text
 NOTION_TOKEN=your_notion_integration_token
@@ -85,9 +88,11 @@ NOTION_DATABASE_ID=optional_database_id
 VOICE_INTAKE_TOKEN=a_long_random_secret
 ```
 
-3. Set up your Notion database with these properties: Title, Status, Source, Content Type, and Published URL.
+### 3. Set Up Notion
 
-4. Run the pieces you need.
+Your Notion database needs these properties: Title, Status, Source, Content Type, and Published URL.
+
+### 4. Run the Pieces You Need
 
 ```bash
 npx trigger.dev@latest dev        # run the Trigger.dev tasks locally
@@ -111,7 +116,7 @@ The first time you run the Substack script, log in to Substack in the browser wi
 * [ ] Better handling of different note types, such as reflections versus explainers
 * [ ] Tests and stronger error handling
 
-## What I learned
+## What I Learned
 
 This project taught me how APIs, AI models, scheduled jobs and browser automation fit together into one workflow, and how much of automation is not the happy path. It is the error handling, the duplicate checks and the safety limits that make it something I can trust.
 
