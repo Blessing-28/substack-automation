@@ -1,0 +1,90 @@
+# Substack Automation
+
+An AI-powered content workflow that turns ideas into structured Substack drafts, reducing the manual work involved in capturing ideas, developing them, and preparing them for publication.
+
+## Overview
+
+Substack Automation connects Notion, Gemini AI, and Trigger.dev to streamline the content creation process.
+
+The goal is simple: capture an idea, let AI help develop it into a draft, and keep the resulting content organised and ready for review.
+
+Telegram voice integration is also being developed to make it possible to submit ideas through voice messages instead of typing them.
+
+## How It Works
+
+1. **Capture ideas:** Ideas are stored in Notion.
+2. **Identify ready content:** The scheduled workflow checks Notion for ideas marked as `Ready`.
+3. **Generate drafts:** Gemini processes the selected idea and generates a structured draft.
+4. **Organise content:** Generated drafts are prepared and stored for review.
+5. **Prepare for publication:** The longer-term workflow includes transferring drafts into Substack without automatically publishing them.
+
+## Features
+
+- **Notion integration:** Uses Notion as the content and idea management workspace.
+- **AI draft generation:** Uses Gemini to transform ideas into written drafts.
+- **Scheduled automation:** Trigger.dev checks for eligible Notion ideas every four hours.
+- **Duplicate protection:** Checks existing content to avoid repeatedly processing the same idea.
+- **Daily draft limit:** Limits scheduled generation to two new drafts per Lagos calendar day.
+- **Telegram voice integration:** In development; intended to receive voice notes and convert them into written ideas.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| TypeScript | Application logic |
+| Node.js | Runtime environment |
+| Trigger.dev | Scheduled task orchestration |
+| Notion API | Idea and content management |
+| Google Gemini API | AI-powered draft generation |
+| Telegram Bot API | Voice-note input integration |
+| Playwright | Browser automation for the Substack workflow |
+
+## Project Structure
+
+```text
+substack-automation/
+│
+├── scripts/
+│
+├── src/
+│   └── trigger/
+│       ├── ai.ts
+│       ├── generateDraft.ts
+│       ├── notion.ts
+│       ├── prepareSubstackDraft.ts
+│       ├── prompts.ts
+│       └── scheduledDraftCheck.ts
+│
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── trigger.config.ts
+└── tsconfig.json
+```
+
+## Automation Schedule
+
+The scheduled Notion check runs every four hours using the `Africa/Lagos` timezone.
+
+Only ideas marked `Ready` are considered for draft generation, subject to the daily generation limit and duplicate checks.
+
+## Project Status
+
+**Currently in development.**
+
+- [x] Notion integration
+- [x] Gemini-powered draft generation workflow
+- [x] Trigger.dev scheduled task configuration
+- [x] Four-hour scheduling configuration
+- [x] Telegram bot creation and initial voice-message reception test
+- [ ] Telegram audio retrieval and transcription
+- [ ] Connect Telegram transcripts to the existing idea workflow
+- [ ] Complete and verify the Substack draft automation
+
+## Project Goal
+
+Build a practical content automation system that makes capturing ideas and turning them into publishable drafts easier, while keeping the creator in control of the final writing and publishing decisions.
+
+---
+
+*Built as a personal automation project exploring AI workflows, API integrations, and process automation.*
